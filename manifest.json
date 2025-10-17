@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Tinh Diem Hoc Phan PNK - Offline",
-  "description": "Chuyển website thành extension hoạt động offline, không yêu cầu quyền truy cập dữ liệu người dùng.",
+  "name": "Công cụ tính điểm học phần PhenikaaUni",
+  "description": "Công cụ tính điểm học phần dành cho sinh viên Phenikaa. Được hoàn thiện bởi Kenn - sinh viên ngành Công nghệ thông tin Trường đại học Phenikaa.",
   "version": "1.0.0",
   "action": {
     "default_title": "Tinh Diem"

@@ -5,6 +5,13 @@
             box-sizing: border-box;
             background: #f1f5f9;
         }
+        /* Brand header / logos */
+        .brand-header .brand-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .brand-logo { height: 36px; width: auto; display: inline-block; vertical-align: middle; }
+        @media (max-width: 520px) {
+            .brand-logo { height: 28px; }
+            .brand-line { flex-direction: column; gap: 8px; }
+        }
         /* Fallback layout for when Tailwind is not loaded (extension CSP may block CDN script) */
         /* Center the main content for website mode */
         .container {
