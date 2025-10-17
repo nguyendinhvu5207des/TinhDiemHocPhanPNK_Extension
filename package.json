@@ -1,0 +1,15 @@
+{
+  "name": "tinh-diem-hoc-phan-extension",
+  "version": "1.0.0",
+  "description": "Scaffold files to build local Tailwind CSS for offline extension and optional Electron app.",
+  "scripts": {
+    "build:tailwind": "npx tailwindcss -i ./src/input.css -o ./dist/tailwind.css --minify",
+    "watch:tailwind": "npx tailwindcss -i ./src/input.css -o ./dist/tailwind.css --watch",
+    "electron:start": "cd electron && npx electron ."
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.5.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.0.0"
+  }
+}

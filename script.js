@@ -46,8 +46,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 <input type="number" class="form-input component-score w-full bg-slate-100 border-transparent rounded-md text-center focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500" placeholder="Điểm" min="0" max="10" step="0.1" value="${score}">
             </div>
             <div class="col-span-1 flex justify-center">
-                <button type="button" class="remove-btn text-slate-400 hover:text-red-500 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                <button type="button" class="remove-btn" aria-label="Xóa cột">
+                    <span class="remove-x">✕</span>
                 </button>
             </div>
             <div class="col-span-1">&nbsp;</div>
@@ -103,6 +103,60 @@ document.addEventListener('DOMContentLoaded', function() {
         updateTotalWeight();
         checkAutoEnableFailToggle();
     });
+
+    // Tooltip popup notes: convert .has-tooltip hover to clickable popup
+    // ensure each tooltip has a close button
+    document.querySelectorAll('.tooltip').forEach(tip => {
+        if (!tip.querySelector('.tooltip-close')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tooltip-close';
+            btn.innerHTML = '&times;';
+            btn.addEventListener('click', function(ev) {
+                tip.classList.remove('show');
+                ev.stopPropagation();
+            });
+            tip.appendChild(btn);
+        }
+    });
+
+    document.querySelectorAll('.has-tooltip').forEach(el => {
+        el.addEventListener('click', function(e) {
+            const tip = el.querySelector('.tooltip');
+            if (!tip) return;
+            // close other tooltips
+            document.querySelectorAll('.tooltip.show').forEach(t => { if (t !== tip) t.classList.remove('show'); });
+            tip.classList.toggle('show');
+            e.stopPropagation();
+        });
+    });
+
+    // close tooltips on outside click or Escape
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.tooltip.show').forEach(t => t.classList.remove('show'));
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.tooltip.show').forEach(t => t.classList.remove('show'));
+        }
+    });
+
+    // Copy formula to clipboard
+    const copyBtn = document.getElementById('copy-formula');
+    const copyFeedback = document.getElementById('copy-feedback');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+            const formulaText = 'Điểm10 = Σ (Điểm_i × Trọng_số_i / 100)';
+            navigator.clipboard.writeText(formulaText).then(() => {
+                if (copyFeedback) {
+                    copyFeedback.style.display = 'inline';
+                    setTimeout(() => copyFeedback.style.display = 'none', 2000);
+                }
+            }).catch(() => {
+                alert('Không thể sao chép vào clipboard trên trình duyệt này.');
+            });
+        });
+    }
 
     componentsContainer.addEventListener('click', function(e) {
         if (e.target.closest('.remove-btn')) {

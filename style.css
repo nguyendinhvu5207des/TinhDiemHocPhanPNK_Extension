@@ -1,18 +1,96 @@
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            background: #f1f5f9;
+        }
+        /* Fallback layout for when Tailwind is not loaded (extension CSP may block CDN script) */
+        /* Center the main content for website mode */
+        .container {
+            width: 100%;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 1rem 12px;
+        }
+        .max-w-3xl { max-width: 100% !important; }
+        .w-full { width: 100% !important; }
+        .bg-white { background: #ffffff !important; }
+        .rounded-2xl { border-radius: 1rem !important; }
+        .shadow-xl { box-shadow: 0 10px 30px rgba(2,6,23,0.15) !important; }
+        .p-6 { padding: 1.5rem !important; }
+        .md\:p-10 { padding: 2.5rem !important; }
+        .text-center { text-align: center !important; }
+        .text-slate-500 { color: #64748b !important; }
+        .text-slate-800 { color: #0f172a !important; }
+        .font-bold { font-weight: 700 !important; }
+        .font-extrabold { font-weight: 800 !important; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+        /* make form inputs readable without Tailwind */
+        input[type="text"], input[type="number"], button {
+            font-family: inherit;
+            font-size: 14px;
         }
         .form-input, .form-checkbox {
              transition: all 0.2s ease-in-out;
         }
+        /* Tooltip popup notes (click to open). Hidden by default, shown when .show is set. */
+        .has-tooltip { position: relative; cursor: pointer; }
         .tooltip {
-            visibility: hidden;
-            opacity: 0;
-            transition: opacity 0.2s, visibility 0.2s;
+                    display: none;
+                    position: absolute;
+                    bottom: calc(100% + 8px);
+                    left: 50%;
+                    transform: translateX(-50%) translateY(8px);
+                    width: 280px;
+                    background: #0f172a;
+                    color: #fff;
+                    padding: 14px 14px 12px 14px;
+                    border-radius: 10px;
+                    box-shadow: 0 10px 40px rgba(2,6,23,0.45);
+                    z-index: 9999;
+                    text-align: left;
+                    font-size: 13px;
+                    line-height: 1.35;
+                    opacity: 0;
+                    transition: opacity 200ms ease, transform 220ms cubic-bezier(.2,.9,.2,1);
         }
-        .has-tooltip:hover .tooltip {
-            visibility: visible;
-            opacity: 1;
+        .tooltip.show {
+                    display: block;
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(0);
         }
+        /* small arrow */
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid #0f172a;
+        }
+
+        /* Close button inside tooltip */
+        .tooltip-close {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: transparent;
+            color: rgba(255,255,255,0.85);
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .tooltip-close:hover { background: rgba(255,255,255,0.04); }
         /* Modal overlay styles for centered result */
         .modal-overlay {
             position: fixed;
@@ -43,18 +121,223 @@
             font-size: 1rem;
         }
         /* Toggle switch styles */
-        .toggle-checkbox:checked + .toggle-label { background: #06b6d4; }
-        .toggle-label { position: relative; transition: background-color 0.2s; }
+        /* Fail toggle (self-contained styles) */
+        .toggle-checkbox {
+            /* fully hide visual checkbox while keeping it accessible */
+            position: absolute !important;
+            left: -9999px !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            opacity: 0 !important;
+            appearance: none !important;
+            border: 0 !important;
+        }
+        .toggle-label {
+            display: inline-block !important;
+            width: 44px !important;
+            height: 24px !important;
+            position: relative !important;
+            background: #e2e8f0 !important; /* slate-300 */
+            border-radius: 9999px !important;
+            transition: background-color 180ms ease !important;
+            cursor: pointer !important;
+            vertical-align: middle !important;
+        }
         .toggle-label::after {
             content: '';
             width: 18px;
             height: 18px;
-            background: white;
+            background: #fff;
             position: absolute;
             top: 3px;
             left: 3px;
             border-radius: 9999px;
-            transition: transform 0.2s;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            transition: transform 180ms cubic-bezier(.2,.9,.2,1), box-shadow 180ms;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.16);
         }
-        .toggle-checkbox:checked + .toggle-label::after { transform: translateX(24px); }
+        .toggle-checkbox:checked + .toggle-label { background: #06b6d4 !important; }
+        .toggle-checkbox:checked + .toggle-label::after { transform: translateX(20px); }
+        .toggle-label:focus { outline: none; }
+
+/* Small utility classes used in markup when Tailwind isn't loaded */
+.relative { position: relative !important; }
+.inline-block { display: inline-block !important; }
+.w-12 { width: 48px !important; }
+.align-middle { vertical-align: middle !important; }
+.select-none { user-select: none !important; }
+
+        /* Prevent popup growing too tall only when using popup-root; for website/tab mode don't constrain main/container */
+        html, body {
+            height: 100%;
+        }
+        .popup-root {
+            max-height: 640px; /* reasonable maximum for extension popup */
+            overflow-y: auto;
+        }
+
+        .min-h-screen { min-height: 100vh !important; }
+        .p-4 { padding: 1rem !important; }
+        .py-8 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+        .max-w-3xl {
+            max-width: 48rem !important;
+            margin: 2rem auto !important;
+        }
+
+        /* Minimal utility classes required by the HTML when Tailwind isn't loaded */
+        .flex { display: flex !important; }
+        .flex-col { flex-direction: column !important; }
+        .flex-grow { flex: 1 1 auto !important; }
+        .items-center { align-items: center !important; }
+        .justify-center { justify-content: center !important; }
+        .justify-between { justify-content: space-between !important; }
+        .grid { display: grid !important; }
+        .gap-2 { gap: .5rem !important; }
+        .gap-4 { gap: 1rem !important; }
+
+        /* grid columns and column spans used by the form */
+        .grid-cols-11 { grid-template-columns: repeat(11, 1fr) !important; }
+        .col-span-5 { grid-column: span 5 / span 5 !important; }
+        .col-span-2 { grid-column: span 2 / span 2 !important; }
+        .col-span-1 { grid-column: span 1 / span 1 !important; }
+
+
+        /* Additional layout helpers for website mode */
+        .max-w-3xl { max-width: 48rem !important; }
+        .form-column-left { width: 320px; }
+        .form-panel { margin: 2rem auto; }
+        .footer { padding: 1rem 0; text-align: center; color: #475569; }
+
+        /* Main panel polish */
+        .max-w-3xl {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(2,6,23,0.08);
+            padding: 24px;
+        }
+        .text-center h1, .text-center h1 + p { margin: 0; }
+
+        /* Form area */
+        #grade-form { width: 100%; }
+        .grid.grid-cols-11 { grid-template-columns: 5fr 2fr 2fr 1fr 1fr; }
+        .grid-cols-11 > div { padding: 8px 6px; }
+        .component-row { display: grid; grid-template-columns: 5fr 2fr 2fr 1fr 1fr; gap: 8px; align-items: center; padding: 6px 4px; }
+        .component-row:nth-child(odd) { background: rgba(15,23,42,0.02); border-radius: 6px; }
+        .component-row input[type="text"], .component-row input[type="number"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e6eef7;
+            border-radius: 6px;
+            background: #fbfdff;
+        }
+
+        /* Remove button styling */
+        .remove-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+        }
+        .remove-btn:hover { background: rgba(255,69,58,0.06); }
+        .remove-x { color: #475569; font-weight: 700; font-size: 16px; }
+        .remove-btn:active .remove-x { transform: scale(0.95); }
+
+        /* Ensure native checkboxes are visible and align properly in rows */
+        .component-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0 auto;
+            display: inline-block;
+        }
+
+        /* Calculation instructions under the submit button */
+        .calc-instructions {
+            background: #f8fafc;
+            border: 1px solid #e6eef7;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: #475569;
+            font-size: 13px;
+        }
+        .calc-instructions p { margin: 0 0 6px 0; }
+        .calc-instructions ul { margin: 0; padding-left: 18px; }
+        .calc-instructions li { margin-bottom: 6px; }
+
+        /* Formula/details styling */
+        details.formula {
+            margin-top: 8px;
+        }
+        details.formula summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--blue-600);
+            list-style: none;
+            outline: none;
+        }
+        details.formula summary::-webkit-details-marker { display:none; }
+        details.formula .formula-body {
+            margin-top: 10px;
+            background: #fff;
+            border: 1px solid #e6eef7;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', 'Courier New', monospace; background: #f1f5f9; padding: 6px 8px; border-radius: 6px; display: inline-block; }
+
+        @media (max-width: 520px) {
+            .mono { display: block; white-space: normal; }
+        }
+
+        /* Copy formula button */
+        .btn-copy {
+            background: transparent;
+            border: 1px solid rgba(15,23,42,0.06);
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--blue-600);
+            font-weight: 600;
+        }
+        .btn-copy:hover { background: rgba(14,165,233,0.04); }
+        .explain-formula { margin-top: 8px; color: #334155; }
+
+        /* Add area (big plus) */
+        /* Add button: smaller, balanced layout with visible label */
+        #add-component-btn {
+            height: 72px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(180deg, rgba(239,246,255,0.8), rgba(249,250,255,0.8));
+            border-radius: 10px;
+            border: 2px dashed rgba(148,163,184,0.25);
+            color: var(--blue-600);
+            padding: 8px 16px;
+            font-weight: 600;
+        }
+        #add-component-btn svg { width: 36px !important; height: 36px !important; flex: none; }
+        #add-component-btn span { display: inline-block; color: var(--blue-600); font-size: 16px; }
+
+        /* Result / calculate button */
+        button[type="submit"] { height: 44px; border-radius: 8px; }
+
+        /* Totals row and small text */
+        .text-right { text-align: right !important; }
+        .text-sm { font-size: 13px !important; }
+
+        /* Footer and small print */
+        footer { margin-top: 18px; }
+        footer .container { padding: 12px 18px; }
+
+        /* Responsive adjustments */
+        @media (max-width: 720px) {
+            .grid.grid-cols-11, .component-row { grid-template-columns: 1fr; }
+            .component-row > div { width: 100%; }
+            #add-component-btn { height: 84px; padding: 10px 14px; }
+            #add-component-btn svg { width: 40px !important; height: 40px !important; }
+            .max-w-3xl { margin: 12px; padding: 18px; }
+        }

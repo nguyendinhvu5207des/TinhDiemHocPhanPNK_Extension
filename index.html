@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Công cụ Tính điểm Học phần</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use local stylesheet inside extension for consistent offline rendering -->
+    <link rel="stylesheet" href="dist/tailwind.css">
+    <!-- For development you can instead use CDN by uncommenting below and commenting the local file -->
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,19 +16,7 @@
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col">
 
-    <header class="bg-white shadow-sm sticky top-0 z-20">
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <svg class="h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                </svg>
-                <h1 class="text-xl font-bold text-slate-800">Công cụ Tính điểm Học phần PHENIKAA-UNI</h1>
-            </div>
-            <div>
-                <a href="https://qldtbeta.phenikaa-uni.edu.vn/conggiangvien/index.aspx#dashboard" target="_blank" class="text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors">QLDT PHENIKAA-UNI</a>
-            </div>
-        </nav>
-    </header>
+    <!-- header removed for extension 'website' mode; only main and footer are kept -->
 
     <main class="flex-grow flex items-center justify-center p-4 py-8">
         <div class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 md:p-10">
@@ -87,6 +78,50 @@
                 <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold py-3 px-4 rounded-lg hover:from-blue-700 hover:to-sky-600 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-300 shadow-lg shadow-blue-500/30">
                     Tính toán Kết quả
                 </button>
+                <!-- Calculation instructions -->
+                <div id="calc-instructions" class="calc-instructions mt-3">
+                    <p class="font-semibold">Hướng dẫn nhanh</p>
+                    <ul>
+                        <li>Nhập <strong>Tên Cột</strong>, <strong>Trọng số (%)</strong> và <strong>Điểm (0-10)</strong>.</li>
+                        <li>Tổng trọng số nên là <strong>100%</strong> để có kết quả chính xác. Nếu nhỏ hơn, kết quả vẫn tính nhưng sẽ có cảnh báo.</li>
+                        <li>Nếu bật <em>Điểm liệt</em>, các cột chứa từ <strong>giữa</strong>/<strong>giữa kì</strong> sẽ bị kiểm tra liệt (điểm &le; 1.0).</li>
+                        <li>Cho phép điểm thập phân (ví dụ <code>8.5</code>).</li>
+                        <li>Nhấn <strong>Tính toán Kết quả</strong> để xem kết quả chi tiết.</li>
+                    </ul>
+                    <details class="formula mt-2">
+                        <summary>Xem công thức &amp; chuyển đổi</summary>
+                        <div class="formula-body">
+                            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+                                <button id="copy-formula" class="btn-copy">Sao chép công thức</button>
+                                <span id="copy-feedback" style="color:green;display:none">Đã sao chép!</span>
+                            </div>
+                            <p><strong>Điểm tổng kết (hệ 10):</strong></p>
+                            <p class="mono">Điểm10 = Σ (Điểm_i × Trọng_số_i / 100)</p>
+
+                            <p><strong>Chuyển sang hệ 4 (áp dụng bảng):</strong></p>
+                            <ul>
+                                <li>Điểm10 ≥ 9.5 ⇒ Điểm4 = 4.00 (A+)</li>
+                                <li>8.5 ≤ Điểm10 &lt; 9.5 ⇒ Điểm4 = 4.00 (A)</li>
+                                <li>8.0 ≤ Điểm10 &lt; 8.5 ⇒ Điểm4 = 3.65 (A-)</li>
+                                <li>7.5 ≤ Điểm10 &lt; 8.0 ⇒ Điểm4 = 3.33 (B+)</li>
+                                <li>7.0 ≤ Điểm10 &lt; 7.5 ⇒ Điểm4 = 3.00 (B)</li>
+                                <li>6.5 ≤ Điểm10 &lt; 7.0 ⇒ Điểm4 = 2.65 (B-)</li>
+                                <li>6.0 ≤ Điểm10 &lt; 6.5 ⇒ Điểm4 = 2.33 (C+)</li>
+                                <li>5.5 ≤ Điểm10 &lt; 6.0 ⇒ Điểm4 = 2.00 (C)</li>
+                                <li>4.5 ≤ Điểm10 &lt; 5.5 ⇒ Điểm4 = 1.65 (C-)</li>
+                                <li>4.0 ≤ Điểm10 &lt; 4.5 ⇒ Điểm4 = 1.00 (D)</li>
+                                <li>Điểm10 &lt; 4.0 ⇒ Điểm4 = 0.00 (F)</li>
+                            </ul>
+
+                            <p><strong>Quy tắc điểm liệt (nếu bật):</strong></p>
+                            <p>Nếu bật <em>Điểm liệt</em>, các cột có tên chứa "giữa"/"giua" sẽ bị kiểm tra: nếu Điểm ≤ 1.0 ⇒ Nợ môn (điểm liệt).</p>
+
+                            <p class="explain-formula"><strong>Giải thích công thức:</strong> Điểm10 = Σ (Điểm_i × Trọng_số_i / 100). Tức là mỗi cột nhân điểm đạt được với trọng số tương ứng (phần trăm của cột), rồi cộng tất cả lại để có điểm tổng kết theo thang 10.</p>
+                            <p><strong>Ghi chú:</strong> Nếu tổng trọng số ≠ 100%, công cụ vẫn tính trung bình có trọng số theo công thức trên nhưng kết quả sẽ không tương đương với thang chuẩn; bạn sẽ thấy cảnh báo.</p>
+                            <p class="student-note mt-3 text-sm text-slate-500"><strong>Ghi chú dành cho sinh viên:</strong> Sinh viên cần tham khảo đề cương chi tiết học phần.</p>
+                        </div>
+                    </details>
+                </div>
             </form>
             
             <!-- Modal overlay for centered result -->
